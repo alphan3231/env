@@ -135,23 +135,39 @@ func ExampleParse_expand() {
 	// Output: {Expand1:HELLO_HI Expand2:ABC_HELLO_HI}
 }
 
-// You can automatically initialize `nil` pointers regardless of if a variable
-// is set for them or not.
-// This behavior can be enabled by using the `init` tag option.
+// Nested struct pointers are parsed only if already set or tagged with init.
+// The init tag allocates the pointer even if no matching variable is set.
 func ExampleParse_init() {
 	type Inner struct {
-		A string `env:"OLA" envDefault:"HI"`
+		Value string `env:"EXAMPLE_VALUE" envDefault:"default"`
 	}
 	type Config struct {
-		NilInner  *Inner
-		InitInner *Inner `env:",init"`
+		Optional    *Inner
+		Initialized *Inner `env:",init"`
+		Existing    *Inner
 	}
-	var cfg Config
-	if err := Parse(&cfg); err != nil {
+
+	cfg := Config{Existing: &Inner{}}
+	if err := ParseWithOptions(&cfg, Options{
+		Environment: map[string]string{"EXAMPLE_VALUE": "configured"},
+	}); err != nil {
 		fmt.Println(err)
+		return
 	}
-	fmt.Print(cfg.NilInner, cfg.InitInner)
-	// Output: <nil> &{HI}
+	fmt.Println(cfg.Optional == nil, cfg.Initialized.Value, cfg.Existing.Value)
+
+	var defaults Config
+	if err := ParseWithOptions(&defaults, Options{
+		Environment: map[string]string{},
+	}); err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(defaults.Optional == nil, defaults.Initialized.Value)
+
+	// Output:
+	// true configured configured
+	// true default
 }
 
 // You can define the default value for a field by either using the

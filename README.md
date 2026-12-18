@@ -127,6 +127,14 @@ Here are all the options available for the `env` tag:
 - `,required`: make the field errors if the environment variable is not set
 - `,unset`: unset the environment variable after use
 
+### Nested struct pointers
+
+When parsing the fields of a nested struct, variables or defaults for those
+fields do not allocate a nil pointer to the struct. Put `env:",init"` on the
+pointer field to allocate it even when no matching variable is set, or set
+the pointer yourself before parsing. An already non-nil pointer is parsed
+without the option. See [the initialization example](./example_test.go).
+
 ### Parse Options
 
 There are a few options available in the functions that end with `WithOptions`:
